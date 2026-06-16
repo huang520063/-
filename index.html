@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>视频上传</title>
+    <style>
+        body { font-family: Arial; max-width: 600px; margin: 50px auto; padding: 20px; }
+        input, button { display: block; width: 100%; padding: 12px; margin: 10px 0; font-size: 16px; }
+        button { background: #007bff; color: white; border: none; cursor: pointer; }
+        #msg { margin-top: 15px; padding: 10px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h2>视频上传</h2>
+    <input type="text" id="phone" placeholder="手机编号，例如：001">
+    <input type="file" id="file" accept="video/*">
+    <button onclick="upload()">上传</button>
+    <div id="msg"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/cos-js-sdk-v5/dist/cos-js-sdk-v5.min.js"></script>
+    <script>
+        // ⚠️ 在这填入你的信息
+        const SECRET_ID = 'AKIDrZ4JJ3e8Wnx1wfAQRDk13tUwAD2LVVIq
+';
+        const SECRET_KEY = 'LRK0TmxwgBRTGo7B0av3ye5HvUxENYZN';
+        const BUCKET = 'haobei-fenfa-1427268174';
+        const REGION = 'ap-nanjing';
+
+        const cos = new COS({
+            SecretId: SECRET_ID,
+            SecretKey: SECRET_KEY
+        });
+
+        function upload() {
+            const phone = document.getElementById('phone').value.trim();
+            const file = document.getElementById('file').files[0];
+            const msg = document.getElementById('msg');
+
+            if (!phone) { msg.innerHTML = '请输入手机编号'; return; }
+            if (!file) { msg.innerHTML = '请选择文件'; return; }
+
+            msg.innerHTML = '上传中...';
+
+            // 路径：视频分发/编号.mp4
+            const key = '视频分发/' + phone + '.mp4';
+
+            cos.putObject({
+                Bucket: BUCKET,
+                Region: REGION,
+                Key: key,
+                Body: file,
+                onProgress: function(info) {
+                    msg.innerHTML = '上传进度：' + Math.round(info.percent * 100) + '%';
+                }
+            }, function(err, data) {
+                if (err) {
+                    msg.innerHTML = '❌ 上传失败：' + err.message;
+                } else {
+                    msg.innerHTML = '✅ 上传成功！<br>下载链接：<br>https://' + BUCKET + '.cos.' + REGION + '.myqcloud.com/' + key;
+                }
+            });
+        }
+    </script>
+</body>
+</html>
